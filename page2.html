@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 28px 16px;
+    background: linear-gradient(160deg, #ffe4ec, #fff7e6);
+    font-family: "Lora", Georgia, serif;
+    color: #6b3a4a;
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+  /* Floating balloons in the background */
+  .balloon {
+    position: fixed;
+    bottom: -120px;
+    width: 36px;
+    height: 44px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    opacity: 0.6;
+    z-index: 0;
+    animation: rise linear infinite;
+    pointer-events: none;
+  }
+  .balloon::after {
+    content: "";
+    position: absolute;
+    bottom: -26px;
+    left: 50%;
+    width: 1px;
+    height: 26px;
+    background: #c97a8f;
+  }
+  @keyframes rise {
+    from { transform: translateY(0); }
+    to { transform: translateY(-115vh); }
+  }
+
+  h1 {
+    font-family: "Dancing Script", cursive;
+    font-size: clamp(2rem, 7vw, 2.8rem);
+    margin: 0;
+    line-height: 1.2;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Photo */
+  .photo {
+    display: block;
+    width: min(72vw, 280px);
+    height: auto;
+    border-radius: 18px;
+    border: 6px solid #fff;
+    box-shadow: 0 8px 24px rgba(200, 100, 130, 0.28);
+    animation: fadeIn 1.2s ease;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Cake: white and light pink, with its own space */
+  .cake-wrap {
+    position: relative;
+    width: 130px;
+    height: 150px;
+    margin-top: 10px;
+    margin-bottom: 40px;
+    z-index: 2;
+  }
+  .cake-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(#ffffff, #fdf1f5);
+    border: 2px solid #ffc2d4;
+    box-shadow: 0 6px 14px rgba(180, 90, 120, 0.25);
+  }
+  .cake-top {
+    position: absolute;
+    bottom: 44px;
+    left: 14px;
+    right: 14px;
+    height: 30px;
+    border-radius: 10px;
+    background: linear-gradient(#ffffff, #ffe4ec);
+    border: 2px solid #ffc2d4;
+  }
+  .icing {
+    position: absolute;
+    bottom: 72px;
+    left: 12px;
+    right: 12px;
+    height: 10px;
+    background: #fff;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 2px 0 #ffd6e0;
+  }
+  /* Small pink dots on the cake */
+  .dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff8fab;
+  }
+  .dot.d1 { bottom: 18px; left: 22px; }
+  .dot.d2 { bottom: 18px; right: 22px; }
+  .dot.d3 { bottom: 14px; left: 50%; transform: translateX(-50%); }
+
+  /* Candle with the number 18 */
+  .candle {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .candle .number {
+    font-family: "Dancing Script", cursive;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #e0557f;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .candle .stick {
+    width: 6px;
+    height: 28px;
+    background: linear-gradient(#ffe4ec, #ffb3c6);
+    border-radius: 3px;
+  }
+  .flame {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: 9px;
+    height: 15px;
+    margin-left: -4.5px;
+    background: radial-gradient(ellipse at 50% 80%, #fff7a1, #ffb347 60%, transparent 70%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform-origin: bottom center;
+    animation: flicker 0.25s ease-in-out infinite alternate;
+  }
+
+  button {
+    margin-top: 8px;
+    padding: 12px 36px;
+    font-size: 1.05rem;
+    font-family: inherit;
+    color: white;
+    background: linear-gradient(135deg, #ff7aa2, #e0557f);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(224, 85, 127, 0.35);
+    position: relative;
+    z-index: 2;
+  }
+  button:active { transform: scale(0.97); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes flicker {
+    from { transform: scale(1, 1); }
+    to { transform: scale(0.9, 1.1); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating balloons -->
+<div class="balloon" style="left:8%;  background:#ff8fab; animation-duration:14s; animation-delay:0s;"></div>
+<div class="balloon" style="left:22%; background:#ffd166; animation-duration:18s; animation-delay:3s;"></div>
+<div class="balloon" style="left:40%; background:#9bf6ff; animation-duration:16s; animation-delay:1s;"></div>
+<div class="balloon" style="left:60%; background:#bdb2ff; animation-duration:20s; animation-delay:5s;"></div>
+<div class="balloon" style="left:76%; background:#caffbf; animation-duration:15s; animation-delay:2s;"></div>
+<div class="balloon" style="left:90%; background:#ffadad; animation-duration:17s; animation-delay:4s;"></div>
+
+<h1>Happy Birthday baby Sam</h1>
+
+<img class="photo" src="https://iili.io/ouTwWpn.jpg" alt="Sam">
+
+<div class="cake-wrap">
+  <div class="cake-top"></div>
+  <div class="cake-bottom"></div>
+  <div class="icing"></div>
+  <div class="dot d1"></div>
+  <div class="dot d2"></div>
+  <div class="dot d3"></div>
+  <div class="candle">
+    <div class="flame"></div>
+    <div class="number">18</div>
+    <div class="stick"></div>
+  </div>
+</div>
+
+<button onclick="window.location.href='page3.html'">Next 💛</button>
+
+</body>
+</html>

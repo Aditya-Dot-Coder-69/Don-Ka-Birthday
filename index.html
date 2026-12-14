@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grab Your 18th Year</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #ffe4ec, #fff7e6);
+    font-family: "Lora", Georgia, serif;
+    color: #6b3a4a;
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+  }
+
+  /* Decorative teddy bears on the sides */
+  .bear {
+    position: absolute;
+    bottom: 6%;
+    font-size: clamp(56px, 12vw, 96px);
+    z-index: 1;
+    pointer-events: none;
+    animation: sway 3.5s ease-in-out infinite;
+    filter: drop-shadow(0 6px 10px rgba(180, 90, 120, 0.25));
+  }
+  .bear.left { left: 3%; }
+  .bear.right { right: 3%; animation-delay: 1.7s; }
+  @keyframes sway {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-14px) rotate(4deg); }
+  }
+
+  /* Floating hearts and sparkles */
+  .float {
+    position: absolute;
+    bottom: -60px;
+    color: #ff8fab;
+    opacity: 0.7;
+    animation: rise linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes rise {
+    from { transform: translateY(0); }
+    to { transform: translateY(-115vh); }
+  }
+
+  h1 {
+    font-family: "Dancing Script", cursive;
+    font-size: clamp(2rem, 6vw, 3rem);
+    margin: 0 0 10px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .subtitle {
+    font-style: italic;
+    margin: 0 0 18px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Game field: this is the play area */
+  #game {
+    position: relative;
+    width: min(90vw, 420px);
+    height: 380px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 24px;
+    border: 3px solid #fff;
+    box-shadow: 0 10px 30px rgba(200, 100, 130, 0.2);
+    overflow: hidden;
+    z-index: 2;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* Balloon: positioned by JS, inner balloon bobs */
+  #target {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  #balloon {
+    position: absolute;
+    left: -35px;
+    top: -42px;
+    width: 70px;
+    height: 85px;
+    background: radial-gradient(circle at 35% 30%, #ffb3c6, #ff6b9a);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.4rem;
+    color: white;
+    animation: bob 2.5s ease-in-out infinite;
+  }
+  #balloon::after {
+    content: "";
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    width: 1px;
+    height: 40px;
+    background: #c97a8f;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Hand-held bow: rotates to the pointer, pivot at the grip */
+  #aimer {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  #bow {
+    position: absolute;
+    left: -40px;
+    top: -70px;
+    width: 80px;
+    height: 140px;
+    overflow: visible;
+  }
+
+  /* Arrow shaft (nocked on the string, and reused in flight) */
+  .arrow-shaft {
+    position: absolute;
+    top: -2px;
+    width: 90px;
+    height: 4px;
+    background: linear-gradient(90deg, #a06a7c, #6b3a4a);
+    border-radius: 2px;
+  }
+  .arrow-shaft::before {
+    content: "";
+    position: absolute;
+    right: -10px;
+    top: -5px;
+    border-left: 12px solid #6b3a4a;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+  }
+  .arrow-shaft::after {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: -6px;
+    width: 14px;
+    height: 16px;
+    background: linear-gradient(#ff8fab, #e0557f);
+    clip-path: polygon(0 0, 100% 50%, 0 100%, 35% 50%);
+  }
+
+  /* Arrow in flight */
+  #flyer {
+    position: absolute;
+    left: 0;
+    top: -2px;
+    display: none;
+    transform-origin: 0 50%;
+    width: 90px;
+    height: 4px;
+    z-index: 3;
+  }
+  #flyer .arrow-shaft {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .hint {
+    margin-top: 16px;
+    font-size: 1rem;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    opacity: 0.85;
+  }
+
+  button {
+    margin-top: 24px;
+    padding: 12px 32px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    color: white;
+    background: linear-gradient(135deg, #ff7aa2, #e0557f);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(224, 85, 127, 0.35);
+    position: relative;
+    z-index: 2;
+  }
+  button:active { transform: scale(0.97); }
+
+  /* Popup */
+  #popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(107, 58, 74, 0.45);
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  #popup.show { display: flex; }
+  .popup-card {
+    background: #fff7fa;
+    padding: 28px 24px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 320px;
+    margin: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+  }
+  .popup-card p {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin: 0 0 8px;
+  }
+
+  .confetti {
+    position: absolute;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 4;
+    animation: fall 1.4s ease-out forwards;
+  }
+  @keyframes fall {
+    to { transform: translate(var(--dx), 300px) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Teddy bears on the sides -->
+<div class="bear left">🧸</div>
+<div class="bear right">🧸</div>
+
+<!-- Floating hearts and sparkles -->
+<div class="float" style="left:10%; font-size:22px; animation-duration:13s; animation-delay:0s;">💖</div>
+<div class="float" style="left:25%; font-size:16px; animation-duration:17s; animation-delay:4s;">✨</div>
+<div class="float" style="left:45%; font-size:20px; animation-duration:15s; animation-delay:2s;">💗</div>
+<div class="float" style="left:65%; font-size:16px; animation-duration:19s; animation-delay:6s;">✨</div>
+<div class="float" style="left:80%; font-size:22px; animation-duration:14s; animation-delay:3s;">💕</div>
+
+<h1>Grab your 18th year!</h1>
+<p class="subtitle">Move to aim, hold to draw, release to shoot 🎈</p>
+
+<div id="game">
+  <!-- Balloon -->
+  <div id="target">
+    <div id="balloon">18</div>
+  </div>
+
+  <!-- Bow, aimed by hand -->
+  <div id="aimer">
+    <svg id="bow" viewBox="0 0 80 140">
+      <!-- curved bow -->
+      <path d="M44 6 Q80 70 44 134" fill="none" stroke="#b5703f" stroke-width="5" stroke-linecap="round"/>
+      <!-- grip -->
+      <rect x="37" y="62" width="10" height="16" rx="4" fill="#7a4a2a"/>
+      <!-- bowstring (pulled back by JS) -->
+      <path id="bow-string" d="M44 6 L44 70 L44 134" fill="none" stroke="#fff" stroke-width="1.6"/>
+    </svg>
+    <div id="nocked" class="arrow-shaft"></div>
+  </div>
+
+  <!-- Arrow in flight -->
+  <div id="flyer"><div class="arrow-shaft"></div></div>
+</div>
+
+<div class="hint">Drag to aim · Hold to draw · Let go to shoot</div>
+
+<div id="popup">
+  <div class="popup-card">
+    <p id="popup-text"></p>
+    <button id="popup-btn">Try Again</button>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const game = $("game");
+  const target = $("target");
+  const balloon = $("balloon");
+  const aimer = $("aimer");
+  const bowString = $("bow-string");
+  const nocked = $("nocked");
+  const flyer = $("flyer");
+  const popup = $("popup");
+  const popupText = $("popup-text");
+  const popupBtn = $("popup-btn");
+
+  // Settings
+  const AIM_MIN = -170;     // aim limits in degrees (-90 is straight up)
+  const AIM_MAX = -10;
+  const KEY_AIM_SPEED = 60; // degrees per second with arrow keys
+  const MAX_DRAW = 26;      // how far the string is pulled back (px)
+  const DRAW_SPEED = 30;    // px per second while holding
+  const BALLOON_RADIUS = 36;
+  const ARROW_LEN = 90;
+  const FLY_SPEED = 900;    // px per second
+
+  let W, H, P, T;           // P = bow grip position, T = balloon centre (game coords)
+  let phi = -60;            // current aim angle
+  let draw = 0;
+  let phase = "aim";        // aim | draw | flying | done | miss
+  let keyLeft = false, keyRight = false;
+  let shot = { phi: 0, hit: false, endS: 0, maxS: 0, s: 0 };
+
+  // Lay out the bow and balloon relative to the game box
+  function layout() {
+    W = game.clientWidth;
+    H = game.clientHeight;
+    P = { x: W * 0.2, y: H - 90 };
+    T = { x: W * 0.74, y: H * 0.24 };
+
+    target.style.left = T.x + "px";
+    target.style.top = T.y + "px";
+    aimer.style.left = P.x + "px";
+    aimer.style.top = P.y + "px";
+  }
+
+  // Convert a mouse/touch position into game coordinates
+  function toGame(e) {
+    const r = game.getBoundingClientRect();
+    return {
+      x: e.clientX - r.left - game.clientLeft,
+      y: e.clientY - r.top - game.clientTop
+    };
+  }
+
+  // Aim the bow at the given point, within the allowed range
+  function aimAt(pt) {
+    const deg = Math.atan2(pt.y - P.y, pt.x - P.x) * 180 / Math.PI;
+    phi = Math.max(AIM_MIN, Math.min(AIM_MAX, deg));
+  }
+
+  function directionOf(angleDeg) {
+    const r = angleDeg * Math.PI / 180;
+    return { x: Math.cos(r), y: Math.sin(r) };
+  }
+
+  // Update the bow angle, string pull and nocked arrow
+  function setAim() {
+    aimer.style.transform = `rotate(${phi}deg)`;
+    bowString.setAttribute("d", `M44 6 L${44 - draw} 70 L44 134`);
+    nocked.style.left = (4 - draw) + "px";
+  }
+
+  function startDraw() {
+    if (phase === "aim") {
+      phase = "draw";
+      draw = 0;
+    }
+  }
+
+  // Release the string and shoot, checking if the arrow path hits the balloon
+  function release() {
+    if (phase !== "draw") return;
+
+    const d = directionOf(phi);
+    const v = { x: T.x - P.x, y: T.y - P.y };
+    const t = v.x * d.x + v.y * d.y;                 // distance along the aim line
+    const perp = Math.abs(v.x * d.y - v.y * d.x);    // distance from aim line to balloon centre
+    const hit = t > 0 && perp <= BALLOON_RADIUS;
+
+    shot = {
+      phi,
+      hit,
+      endS: hit ? t - BALLOON_RADIUS * 0.5 - ARROW_LEN : 0,
+      maxS: Math.hypot(W, H) + ARROW_LEN,
+      s: 0
+    };
+
+    phase = "flying";
+    nocked.style.display = "none";
+    flyer.style.display = "block";
+  }
+
+  function updateFlight(dt) {
+    shot.s += FLY_SPEED * dt;
+    const d = directionOf(shot.phi);
+    const qx = P.x + d.x * shot.s;
+    const qy = P.y + d.y * shot.s;
+    flyer.style.transform = `translate(${qx}px, ${qy}px) rotate(${shot.phi}deg)`;
+
+    if (shot.hit && shot.s >= shot.endS) {
+      phase = "done";
+      flyer.style.display = "none";
+      onHit();
+    } else if (!shot.hit && shot.s >= shot.maxS) {
+      phase = "miss";
+      flyer.style.display = "none";
+      onMiss();
+    }
+  }
+
+  function onHit() {
+    target.style.display = "none";
+    burstConfetti();
+    setTimeout(() => { window.location.href = "page2.html"; }, 2000);
+  }
+
+  function onMiss() {
+    popupText.textContent = "No worries, it's your birthday, you get another chance! 💛";
+    popupBtn.textContent = "Try Again";
+    popupBtn.onclick = tryAgain;
+    popup.classList.add("show");
+  }
+
+  function tryAgain() {
+    popup.classList.remove("show");
+    phase = "aim";
+    draw = 0;
+    nocked.style.display = "block";
+    flyer.style.display = "none";
+    setAim();
+  }
+
+  // Main animation loop
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    // Arrow keys aim the bow
+    if (phase === "aim" || phase === "draw") {
+      if (keyLeft) phi -= KEY_AIM_SPEED * dt;
+      if (keyRight) phi += KEY_AIM_SPEED * dt;
+      phi = Math.max(AIM_MIN, Math.min(AIM_MAX, phi));
+    }
+
+    if (phase === "draw") {
+      draw = Math.min(MAX_DRAW, draw + DRAW_SPEED * dt);
+    }
+
+    if (phase === "aim" || phase === "draw") setAim();
+    if (phase === "flying") updateFlight(dt);
+
+    requestAnimationFrame(loop);
+  }
+
+  // Confetti from the balloon's position
+  function burstConfetti() {
+    const colors = ["#ff7aa2", "#ffd166", "#9bf6ff", "#caffbf", "#bdb2ff"];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.style.background = colors[i % colors.length];
+      c.style.left = T.x + "px";
+      c.style.top = T.y + "px";
+      c.style.setProperty("--dx", (Math.random() * 240 - 120) + "px");
+      game.appendChild(c);
+      setTimeout(() => c.remove(), 1500);
+    }
+  }
+
+  // Mouse and touch: move to aim, hold to draw, release to shoot
+  game.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    game.setPointerCapture(e.pointerId);
+    aimAt(toGame(e));
+    startDraw();
+  });
+  game.addEventListener("pointermove", e => {
+    if (phase === "aim" || phase === "draw") aimAt(toGame(e));
+  });
+  game.addEventListener("pointerup", release);
+  game.addEventListener("pointercancel", release);
+  game.addEventListener("contextmenu", e => e.preventDefault());
+
+  // Keyboard: arrows to aim, hold Space to draw, release to shoot
+  document.addEventListener("keydown", e => {
+    if (e.code === "ArrowLeft") { keyLeft = true; e.preventDefault(); }
+    if (e.code === "ArrowRight") { keyRight = true; e.preventDefault(); }
+    if (e.code === "Space" && !e.repeat) { e.preventDefault(); startDraw(); }
+  });
+  document.addEventListener("keyup", e => {
+    if (e.code === "ArrowLeft") keyLeft = false;
+    if (e.code === "ArrowRight") keyRight = false;
+    if (e.code === "Space") release();
+  });
+
+  window.addEventListener("resize", layout);
+  layout();
+  setAim();
+  requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
